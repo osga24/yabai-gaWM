@@ -68,10 +68,14 @@ service < f : "$HOME/.config/yabai/tools/wm-compat" float
 service < r : yabai -m space --balance
 # 未綁定關閉其餘視窗；方向焦點尚未針對 Stack 改成上一個／下一個。
 
-# 堆疊視窗循環切換：Shift N 下一個，Shift P 上一個。
-alt + shift - n : yabai -m window --focus stack.next || yabai -m window --focus stack.first
-alt + shift - p : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
+# 堆疊視窗循環切換：Shift ] 下一個，Shift [ 上一個（0x1E = ]，0x21 = [）。
+alt + shift - 0x1E : yabai -m window --focus stack.next || yabai -m window --focus stack.first
+alt + shift - 0x21 : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
 
 # 同螢幕的上一個／下一個桌面，沿用 SpaceSwitch 無動畫；邊界不循環。
 alt - p : "$HOME/.config/yabai/tools/space-step.sh" prev
 alt - n : "$HOME/.config/yabai/tools/space-step.sh" next
+
+# 把目前視窗丟到同螢幕的上一個／下一個桌面；邊界不循環。
+alt + shift - p : "$HOME/.config/yabai/tools/space-step.sh" prev window
+alt + shift - n : "$HOME/.config/yabai/tools/space-step.sh" next window
