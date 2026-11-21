@@ -65,6 +65,17 @@ int main(int argc,char **argv) {@autoreleasepool {
   }
  }
  if(!matched)return fail(@"Target display was disconnected; retry with the new desktop numbering.");
+ // Post every step back-to-back so intermediate desktops are never drawn; the loop below only corrects a miss.
+ NSArray *startSpaces=destDisplay[@"Spaces"];uint64_t start=[destDisplay[@"Current Space"][@"id64"] unsignedLongLongValue];
+ for(NSInteger i=0;i<(NSInteger)startSpaces.count;i++)if([startSpaces[i][@"id64"] unsignedLongLongValue]==start) {
+  StrafeDirection direction=position>i?StrafeDirectionRight:StrafeDirectionLeft;
+  for(NSInteger n=labs(position-i);n>0;n--)if(!strafe_post_switch_gesture(direction,2000.0))return fail(@"Could not construct the synthetic macOS gesture.");
+  for(int retry=0;retry<40;retry++) {
+   usleep(10000);
+   for(NSDictionary *d in topology())if([identifier(d) isEqualToString:uuid] && [d[@"Current Space"][@"id64"] unsignedLongLongValue]==wanted)return 0;
+  }
+  break;
+ }
  for(NSUInteger step=0;step<32;step++) {
   NSDictionary *currentDisplay=nil;
   for(NSDictionary *d in topology())if([identifier(d) isEqualToString:uuid]){currentDisplay=d;break;}

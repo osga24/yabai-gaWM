@@ -16,7 +16,7 @@
 
 目前快捷鍵不依賴 Python、AeroSpace、Spacetile 或 strafe App。SpaceSwitch 內含 strafe 衍生的底層手勢程式碼，保留 MIT／0BSD 授權。SketchyBar 是選用整合。
 
-數字切桌面：skhd → SpaceSwitch → yabai 查詢 → 手勢事件。
+數字切桌面：skhd → SpaceSwitch → yabai 查詢 → 連續送出所需格數的手勢事件。
 左右切桌面：skhd → space-step.sh → yabai + jq → SpaceSwitch。
 縮放／排列：skhd → wm-compat → yabai。一般方向焦點與送窗直接使用 yabai。
 
@@ -105,7 +105,7 @@ Service mode F/R 後需 Escape 離開。Stack 的 H/J/K/L 仍是方向焦點；�
 - 先前本機使用 `patches/macos27-window-events.patch`，只把 macOS 27 映射到 26 的視窗事件分支；**不是完整的社群 #2828 修正**，不包含 order-out 處理。安裝腳本不套用它，見 [補丁說明](patches/README.md)。
 - GPT 曾有焦點不同步、主視窗尺寸回報 0×0；浮動目標防護尚未證明全面修復。
 - Chord 面板只在某桌面顯示、單視窗 Zen 抽動，根因未確認，本專案未包含確定修復。
-- SpaceSwitch 使用私有事件格式，macOS 更新可能失效；跨多個桌面為連續切換，可能看到中間桌面。送出事件不代表已成功，工具會檢查桌面是否改變。
+- SpaceSwitch 使用私有事件格式，macOS 更新可能失效。每個手勢只移動一格；跨多個桌面時一次連續送出全部手勢、不等中間桌面，因此不會看到中間桌面。送出事件不代表已成功，工具最後檢查是否到達目標，未到達時改回逐格切換補正。
 - Stack、視窗放大、原生全螢幕或 App 最小尺寸會限制縮放；防衝突鎖可能略過快速連按。
 - 本機先前 10 個模擬縮放案例通過、呼叫查詢延遲由約 81ms 降至 8ms；不是端到端 GUI 速度或所有螢幕配置的保證。
 
