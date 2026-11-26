@@ -2,6 +2,7 @@
 set -eu
 ROOT=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 for script in "$ROOT/scripts/"*.sh "$ROOT/config/yabai/yabairc" "$ROOT/optional/sketchybar/yabai-workspace.sh"; do sh -n "$script"; done
+plutil -lint "$ROOT/config/launchd/"*.plist >/dev/null
 python3 "$ROOT/tests/resize.py"
 "$ROOT/scripts/install.sh" --dry-run
 STAGING=$(mktemp -d /private/tmp/gawm-install.XXXXXX)

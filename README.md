@@ -48,6 +48,17 @@ yabai --restart-service
 skhd -r
 ```
 
+### 自動救回 yabai（選用）
+
+`/tmp` 被清理時，yabai 的 socket 可能被刪除：程序仍在，但所有 `yabai -m` 指令失敗，看起來像快捷鍵全部失效。`yabai-watchdog.sh` 每 60 秒檢查一次，服務已載入但 socket 無回應時才重啟 yabai；以 `yabai --stop-service` 停止的服務不會被拉起。重啟記錄寫在 `~/Library/Logs/yabai-watchdog.log`。
+
+```bash
+cp ~/.config/yabai/tools/com.gawm.yabai-watchdog.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.gawm.yabai-watchdog.plist
+# 停用
+launchctl bootout gui/$(id -u)/com.gawm.yabai-watchdog
+```
+
 不要同時啟動其他自動平鋪工具；舊 AeroSpace 自動登入需自行關閉。
 
 ## 快捷鍵
@@ -91,9 +102,10 @@ Service mode F/R 後需 Escape 離開。Stack 的 H/J/K/L 仍是方向焦點；�
 |---|---|
 | `config/yabai/yabairc` | 平鋪、間距、規則與事件 |
 | `config/skhd/skhdrc` | 快捷鍵 |
+| `config/launchd/` | 選用的 yabai watchdog LaunchAgent |
 | `src/wm-compat/` | 原生輔助工具 |
 | `src/space-switch/` | 手勢切換工具、App metadata 與第三方授權 |
-| `scripts/` | 建置、安裝與左右桌面腳本 |
+| `scripts/` | 建置、安裝、左右桌面與 watchdog 腳本 |
 | `patches/` | 選用 macOS 27 事件辨識補丁 |
 | `optional/sketchybar/` | 僅桌面列的選用整合 |
 
@@ -124,6 +136,8 @@ yabai -m rule --list
 tail -n 30 /tmp/yabai_$(id -un).err.log
 tail -n 30 /tmp/skhd_$(id -un).err.log
 ```
+
+`yabai -m` 回報 `failed to connect to socket` 時執行 `yabai --restart-service`，或啟用上方 watchdog。
 
 關窗留空可嘗試 `yabai -m space --layout bsp`，但會將目前 Stack 改回 BSP。Homebrew 更新或重裝可能覆蓋自編譯 yabai，簽章變更後需注意輔助使用權限。
 
